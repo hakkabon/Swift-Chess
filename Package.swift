@@ -35,7 +35,7 @@ let package = Package(
         ),
         .testTarget(
             name: "SwiftChessTests",
-            dependencies: ["SwiftChess"]
+            dependencies: ["SwiftChess", "ChessUIKit"]
         ),
     ],
     swiftLanguageModes: [.v5]

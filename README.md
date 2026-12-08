@@ -114,6 +114,13 @@ contains arm64 only, so x86_64 is excluded by the project configuration.
   bottom rank and the rank numbers (`1`–`8`) along the left file on or off.
 - **Adjustable AI strength** — a depth slider (1–6) controls the search depth
   for every engine move.
+- **AI move suggestions** — open the **Suggestions** tab and tap **Suggest** to
+  ask the engine for its best candidate moves in the current position. Each row
+  shows the move, a grade relative to the best candidate, the evaluation, and
+  the search depth. Selecting a row plays that move (promotions included).
+- **Take back / revert** — the **Revert** button undoes the last move and
+  restores the previous position, including captured pieces. In *Human vs AI*
+  it also undoes the engine's reply, so the board returns to your turn.
 - **PGN** — load and save games, and edit PGN tags, through the FFI.
 
 ### Coordinate mapping in the UI
@@ -159,6 +166,17 @@ ChessViewModel (@MainActor, ObservableObject)
   `GameCore::self_play` on the Rust side — the app just drives `aiMove`.)
 - **Promotion** is handled by `PromotionChooser` (a sheet) when a pawn reaches
   the last rank; it supplies the `promotion` argument to `make_move`.
+- **Suggestions** come from `game.suggestMoves(maxDepth:timeMs:
+  maxSuggestions:)`. The engine searches each legal root move and returns
+  `MoveSuggestion` values (move, centipawn evaluation, depth) sorted best-first.
+  The UI turns the evaluation gap to the best move into a grade and plays a
+  selected suggestion through the normal `make_move` path. A request is
+  discarded if the position changes before its search finishes.
+- **Take back** calls `game.undoMove()`, which restores the engine's previous
+  position snapshot — captured pieces, castling rights and en-passant state
+  included. In *Human vs AI* the view model also undoes the engine's reply so
+  that play resumes on the human's turn. The button is disabled while an engine
+  search is running.
 
 ---
 
